@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="E-Commerce Bolivia — Catálogo de productos optimizado con Árbol AVL">
+  <title>DataStore — E-Commerce con Estructuras de Datos</title>
+  <link rel="stylesheet" href="css/main.css?v=1.1">
+</head>
+
+<body>
+
+  <!-- ─── Navbar ─── -->
+  <nav class="navbar" id="navbar">
+    <div class="navbar__logo">
+      <span>DataStore</span>
+    </div>
+    <ul class="navbar__links">
+      <li><a class="navbar__link active" href="/">Catálogo</a></li>
+      <li id="nav-cart-link"><a class="navbar__link" href="/cart.html"> Carrito <span id="cart-count" class="badge badge-purple"
+            style="display:none">0</span></a></li>
+      <li id="nav-admin-link" style="display:none"><a class="navbar__link" href="/admin.html">Administrador</a></li>
+    </ul>
+    <div class="navbar__actions" id="nav-actions">
+      <a href="/login.html" class="btn btn-primary btn-sm" id="btn-login">Iniciar Sesión</a>
+    </div>
+  </nav>
+
+  <!-- ─── Main Content ─── -->
+  <main class="main-content">
+    <div class="container">
+
+      <!-- Hero -->
+      <section class="hero">
+        <h1 class="hero__title">Bienvenido a DataStore</h1>
+
+      </section>
+
+      <!-- Search Bar -->
+      <div class="search-bar">
+        <input type="text" class="input" id="search-input" placeholder="Buscar productos..." autocomplete="off">
+      </div>
+
+      <!-- Filtros -->
+      <div style="display: flex; justify-content: center; gap: 8px; margin-bottom: 24px; flex-wrap: wrap;"
+        id="filter-buttons">
+        <button class="btn btn-secondary btn-sm filter-btn active" data-filter="all">Todos</button>
+      </div>
+
+      <!-- Stats rápidas -->
+      <div class="stats-grid" id="quick-stats" style="display: none;">
+        <!-- Se llena dinámicamente según el rol en catalog.js -->
+      </div>
+
+      <!-- Product Grid -->
+      <div class="product-grid" id="product-grid">
+        <div class="page-loader">
+          <div class="loader"></div>
+        </div>
+      </div>
+
+    </div>
+  </main>
+
+  <!-- ─── Toast Container ─── -->
+  <div class="toast-container"></div>
+
+  <script src="js/api.js?v=1.1"></script>
+  <script src="js/catalog.js?v=1.1"></script>
+</body>
+
+</html>

@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>DataStore — Iniciar Sesión</title>
+  <link rel="stylesheet" href="css/main.css">
+  <style>
+    .auth-container {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: calc(100vh - var(--header-height));
+    }
+
+    .auth-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-lg);
+      padding: var(--space-2xl);
+      width: 100%;
+      max-width: 420px;
+      backdrop-filter: blur(20px);
+      box-shadow: var(--shadow-lg);
+    }
+
+    .auth-card__title {
+      text-align: center;
+      font-size: var(--font-2xl);
+      font-weight: 700;
+      margin-bottom: var(--space-xs);
+    }
+
+    .auth-card__subtitle {
+      text-align: center;
+      color: var(--text-secondary);
+      font-size: var(--font-sm);
+      margin-bottom: var(--space-xl);
+    }
+
+    .auth-tabs {
+      display: flex;
+      gap: 4px;
+      background: var(--bg-glass);
+      border-radius: var(--radius-sm);
+      padding: 4px;
+      margin-bottom: var(--space-xl);
+    }
+
+    .auth-tab {
+      flex: 1;
+      padding: 10px;
+      text-align: center;
+      border: none;
+      background: none;
+      color: var(--text-secondary);
+      font-family: var(--font-family);
+      font-weight: 600;
+      font-size: var(--font-sm);
+      border-radius: 6px;
+      cursor: pointer;
+      transition: all var(--transition-fast);
+    }
+
+    .auth-tab.active {
+      background: var(--accent-primary);
+      color: white;
+    }
+
+    .auth-form {
+      display: none;
+    }
+
+    .auth-form.active {
+      display: block;
+      animation: fadeIn 0.3s ease;
+    }
+  </style>
+</head>
+
+<body>
+  <nav class="navbar">
+    <a href="/" class="navbar__logo"><span>DataStore</span></a>
+  </nav>
+
+  <main class="main-content">
+    <div class="auth-container">
+      <div class="auth-card">
+        <div class="auth-card__title">Bienvenido</div>
+        <div class="auth-card__subtitle">Accede a tu cuenta de DataStore</div>
+
+        <div class="auth-tabs">
+          <button class="auth-tab active" onclick="switchTab('login')">Iniciar Sesión</button>
+          <button class="auth-tab" onclick="switchTab('register')">Registrarse</button>
+        </div>
+
+        <!-- Login Form -->
+        <form class="auth-form active" id="login-form" onsubmit="handleLogin(event)">
+          <div class="input-group">
+            <label>Email</label>
+            <input type="email" class="input" id="login-email" placeholder="tu@email.com" required>
+          </div>
+          <div class="input-group">
+            <label>Contraseña</label>
+            <input type="password" class="input" id="login-password" placeholder="••••••" required>
+          </div>
+          <button type="submit" class="btn btn-primary btn-lg" style="width: 100%;">Iniciar Sesión</button>
+          <p style="text-align: center; margin-top: 16px; font-size: 0.8rem; color: var(--text-muted);">
+            Admin: admin@ecommerce.bo / admin123
+          </p>
+        </form>
+
+        <!-- Register Form -->
+        <form class="auth-form" id="register-form" onsubmit="handleRegister(event)">
+          <div class="input-group">
+            <label>Nombre completo</label>
+            <input type="text" class="input" id="reg-name" placeholder="Juan Pérez" required>
+          </div>
+          <div class="input-group">
+            <label>Email</label>
+            <input type="email" class="input" id="reg-email" placeholder="tu@email.com" required>
+          </div>
+          <div class="input-group">
+            <label>Contraseña</label>
+            <input type="password" class="input" id="reg-password" placeholder="Mínimo 6 caracteres" minlength="6"
+              required>
+          </div>
+          <button type="submit" class="btn btn-primary btn-lg" style="width: 100%;">Crear Cuenta</button>
+        </form>
+      </div>
+    </div>
+  </main>
+
+  <script src="js/api.js"></script>
+  <script>
+    function switchTab(tab) {
+      document.querySelectorAll('.auth-tab').forEach(t => t.classList.remove('active'));
+      document.querySelectorAll('.auth-form').forEach(f => f.classList.remove('active'));
+      event.target.classList.add('active');
+      document.getElementById(`${tab}-form`).classList.add('active');
+    }
+
+    async function handleLogin(e) {
+      e.preventDefault();
+      const email = document.getElementById('login-email').value;
+      const password = document.getElementById('login-password').value;
+      try {
+        const data = await api.auth.login({ email, password });
+        localStorage.setItem('token', data.access_token);
+        localStorage.setItem('user', JSON.stringify(data.user));
+        showToast('Sesión iniciada correctamente', 'success');
+        setTimeout(() => window.location.href = '/', 500);
+      } catch (err) {
+        showToast(err.message || 'Credenciales inválidas', 'error');
+      }
+    }
+
+    async function handleRegister(e) {
+      e.preventDefault();
+      const nombre = document.getElementById('reg-name').value;
+      const email = document.getElementById('reg-email').value;
+      const password = document.getElementById('reg-password').value;
+      try {
+        await api.auth.register({ nombre, email, password });
+        showToast('Cuenta creada. Ahora inicia sesión.', 'success');
+        switchTab('login');
+        document.querySelector('.auth-tab').click();
+      } catch (err) {
+        showToast(err.message || 'Error al registrar', 'error');
+      }
+    }
+
+    // Redirigir si ya está logueado
+    if (isLoggedIn()) window.location.href = '/';
+  </script>
+</body>
+
+</html>

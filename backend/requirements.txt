@@ -1,0 +1,28 @@
+# ============================================================
+# E-Commerce con Estructuras de Datos — Dependencias Python
+# ============================================================
+
+# Framework API
+fastapi==0.115.0
+uvicorn[standard]==0.30.0
+
+# Base de datos MySQL
+pymysql==1.1.1
+cryptography==43.0.0
+
+# Autenticación
+bcrypt==4.2.0
+python-jose[cryptography]==3.3.0
+
+# Validación y configuración
+pydantic==2.9.0
+pydantic-settings==2.5.0
+python-dotenv==1.0.1
+python-multipart==0.0.9
+
+# Testing
+pytest==8.3.0
+httpx==0.27.0
+
+# CORS
+# (incluido en FastAPI)

@@ -1,0 +1,87 @@
+services:
+  # ─── API Backend (Python + FastAPI) ───
+  api:
+    build:
+      context: .
+      dockerfile: docker/python/Dockerfile
+    container_name: ecommerce_api
+    restart: unless-stopped
+    ports:
+      - "${API_PORT:-8001}:8000"
+    volumes:
+      - ./backend:/app
+    environment:
+      - DB_HOST=mysql
+      - DB_PORT=3306
+      - DB_NAME=${DB_NAME:-ecommerce_ed2}
+      - DB_USER=${DB_USER:-ecommerce_user}
+      - DB_PASSWORD=${DB_PASSWORD:-ecommerce_pass}
+      - SECRET_KEY=${SECRET_KEY:-supersecretkey123}
+    depends_on:
+      mysql:
+        condition: service_healthy
+    networks:
+      - ecommerce_net
+
+  # ─── Frontend (Nginx) ───
+  nginx:
+    image: nginx:alpine
+    container_name: ecommerce_nginx
+    restart: unless-stopped
+    ports:
+      - "${NGINX_PORT:-8080}:80"
+    volumes:
+      - ./frontend:/usr/share/nginx/html
+      - ./docker/nginx/default.conf:/etc/nginx/conf.d/default.conf
+    depends_on:
+      - api
+    networks:
+      - ecommerce_net
+
+  # ─── Base de Datos (MySQL) ───
+  mysql:
+    image: mysql:8.0
+    container_name: ecommerce_mysql
+    restart: unless-stopped
+    ports:
+      - "${MYSQL_PORT:-3307}:3306"
+    environment:
+      MYSQL_ROOT_PASSWORD: ${DB_ROOT_PASSWORD:-rootpass123}
+      MYSQL_DATABASE: ${DB_NAME:-ecommerce_ed2}
+      MYSQL_USER: ${DB_USER:-ecommerce_user}
+      MYSQL_PASSWORD: ${DB_PASSWORD:-ecommerce_pass}
+    volumes:
+      - mysql_data:/var/lib/mysql
+      - ./docker/mysql/init.sql:/docker-entrypoint-initdb.d/init.sql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
+      interval: 10s
+      timeout: 5s
+      retries: 15
+    networks:
+      - ecommerce_net
+
+  # ─── phpMyAdmin ───
+  phpmyadmin:
+    image: phpmyadmin:latest
+    container_name: ecommerce_phpmyadmin
+    restart: unless-stopped
+    ports:
+      - "${PMA_PORT:-8082}:80"
+    environment:
+      PMA_HOST: mysql
+      PMA_PORT: 3306
+      MYSQL_ROOT_PASSWORD: ${DB_ROOT_PASSWORD:-rootpass123}
+    depends_on:
+      mysql:
+        condition: service_healthy
+    networks:
+      - ecommerce_net
+
+volumes:
+  mysql_data:
+    driver: local
+
+networks:
+  ecommerce_net:
+    driver: bridge

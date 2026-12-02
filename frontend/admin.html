@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>DataStore — Panel de Administración</title>
+  <link rel="stylesheet" href="css/main.css?v=1.1">
+  <style>
+    .admin-grid { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-xl); }
+    .admin-section { margin-bottom: var(--space-xl); }
+    .admin-section__title { font-size: var(--font-xl); font-weight: 700; margin-bottom: var(--space-md);
+      display: flex; align-items: center; gap: 8px; }
+    .tree-canvas-container { background: var(--bg-card); border: 1px solid var(--border-glass);
+      border-radius: var(--radius-lg); padding: var(--space-md); overflow: auto; min-height: 400px; }
+    #tree-canvas { width: 100%; min-height: 380px; }
+    .order-card { background: var(--bg-glass); border: 1px solid var(--border-glass);
+      border-radius: var(--radius-md); padding: var(--space-md); margin-bottom: var(--space-sm); }
+    .order-card__header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+    .tab-buttons { display: flex; gap: 4px; background: var(--bg-glass); border-radius: var(--radius-sm);
+      padding: 4px; margin-bottom: var(--space-lg); }
+    .tab-btn { flex: 1; padding: 10px; text-align: center; border: none; background: none;
+      color: var(--text-secondary); font-family: var(--font-family); font-weight: 600;
+      font-size: var(--font-sm); border-radius: 6px; cursor: pointer; transition: all var(--transition-fast); }
+    .tab-btn.active { background: var(--accent-primary); color: white; }
+    .tab-content { display: none; animation: fadeIn 0.3s ease; }
+    .tab-content.active { display: block; }
+    @media (max-width: 768px) { .admin-grid { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+  <nav class="navbar">
+    <a href="/" class="navbar__logo"><span>DataStore</span></a>
+    <ul class="navbar__links">
+      <li><a class="navbar__link" href="/">Catálogo</a></li>
+      <li id="nav-cart-link"><a class="navbar__link" href="/cart.html">Carrito <span id="cart-count" class="badge badge-purple" style="display:none">0</span></a></li>
+      <li><a class="navbar__link active" href="/admin.html">Admin</a></li>
+    </ul>
+    <div class="navbar__actions" id="nav-actions">
+      <button class="btn btn-secondary btn-sm" onclick="logout()">Cerrar Sesión</button>
+    </div>
+  </nav>
+
+  <main class="main-content">
+    <div class="container">
+      <h1 style="font-size: var(--font-2xl); margin-bottom: 4px;">Panel de Administración</h1>
+      <p style="color: var(--text-secondary); margin-bottom: var(--space-xl);">Gestión de estructuras de datos</p>
+
+      <!-- Stats -->
+      <div class="stats-grid" id="admin-stats"></div>
+
+      <!-- Tabs -->
+      <div class="tab-buttons">
+        <button class="tab-btn active" onclick="switchAdminTab('products')">Productos (AVL)</button>
+        <button class="tab-btn" onclick="switchAdminTab('tree')">Visualizar Árbol</button>
+        <button class="tab-btn" onclick="switchAdminTab('orders')">Pedidos (Cola)</button>
+        <button class="tab-btn" onclick="switchAdminTab('users')">Usuarios (Hash)</button>
+      </div>
+
+      <!-- Tab: Products -->
+      <div class="tab-content active" id="tab-products">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: var(--space-lg);">
+          <h2 class="admin-section__title">Catálogo — Árbol AVL</h2>
+          <button class="btn btn-primary" onclick="openProductModal()">Agregar Producto</button>
+        </div>
+        <div class="table-container">
+          <table>
+            <thead><tr><th>ID</th><th>Nombre</th><th>Precio</th><th>Stock</th><th>Categoría</th><th>Acciones</th></tr></thead>
+            <tbody id="products-table"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Tab: Tree Visualization -->
+      <div class="tab-content" id="tab-tree">
+        <h2 class="admin-section__title">Visualización del Árbol AVL</h2>
+        <div style="display: flex; gap: 8px; margin-bottom: 16px;">
+          <button class="btn btn-secondary btn-sm" onclick="loadTreeViz()">Actualizar</button>
+          <button class="btn btn-secondary btn-sm" onclick="loadTraversal('in-order')">In-Order</button>
+          <button class="btn btn-secondary btn-sm" onclick="loadTraversal('pre-order')">Pre-Order</button>
+          <button class="btn btn-secondary btn-sm" onclick="loadTraversal('post-order')">Post-Order</button>
+        </div>
+        <div id="traversal-result" style="margin-bottom: 16px;"></div>
+        <div class="tree-canvas-container">
+          <canvas id="tree-canvas"></canvas>
+        </div>
+      </div>
+
+      <!-- Tab: Orders -->
+      <div class="tab-content" id="tab-orders">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: var(--space-lg);">
+          <h2 class="admin-section__title">Gestión de Pedidos</h2>
+          <button class="btn btn-success" onclick="processNextOrder()">Procesar Siguiente</button>
+        </div>
+        <div id="orders-list"></div>
+      </div>
+
+      <!-- Tab: Users -->
+      <div class="tab-content" id="tab-users">
+        <h2 class="admin-section__title">Usuarios — Tabla Hash</h2>
+        <div id="hash-info" style="margin-bottom: 16px;"></div>
+        <div class="table-container">
+          <table>
+            <thead><tr><th>ID</th><th>Nombre</th><th>Email</th><th>Rol</th></tr></thead>
+            <tbody id="users-table"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- Modal: Add/Edit Product -->
+  <div class="modal-overlay" id="product-modal">
+    <div class="modal">
+      <div class="modal__header">
+        <h3 class="modal__title" id="modal-title">Agregar Producto</h3>
+        <button class="modal__close" onclick="closeProductModal()">×</button>
+      </div>
+      <form id="product-form" onsubmit="saveProduct(event)">
+        <div class="input-group" id="p-id-container" style="display:none">
+          <label>ID</label>
+          <input type="text" class="input" id="p-id" readonly style="opacity: 0.6; cursor: not-allowed;">
+        </div>
+        <div class="input-group"><label>Nombre</label><input type="text" class="input" id="p-nombre" required></div>
+        <div class="input-group"><label>Descripción</label><input type="text" class="input" id="p-desc"></div>
+        <div class="input-group"><label>Precio (Bs)</label><input type="number" step="0.01" class="input" id="p-precio" required></div>
+        <div class="input-group"><label>Stock</label><input type="number" class="input" id="p-stock" value="0"></div>
+        <div class="input-group"><label>Categoría</label><input type="text" class="input" id="p-cat" value="General"></div>
+        <button type="submit" class="btn btn-primary btn-lg" style="width:100%;">Guardar</button>
+      </form>
+    </div>
+  </div>
+
+  <script src="js/api.js?v=1.1"></script>
+  <script src="js/admin.js?v=1.1"></script>
+</body>
+</html>

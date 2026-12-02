@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Mi Perfil — Gestiona tu cuenta en DataStore">
+  <title>Mi Perfil — DataStore</title>
+  <link rel="stylesheet" href="css/main.css?v=1.1">
+  <style>
+    .profile-grid {
+      display: grid;
+      grid-template-columns: 300px 1fr;
+      gap: 32px;
+      margin-top: 32px;
+    }
+
+    @media (max-width: 768px) {
+      .profile-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .profile-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 16px;
+      padding: 32px;
+      text-align: center;
+      box-shadow: var(--shadow-lg);
+    }
+
+    .profile-avatar {
+      width: 120px;
+      height: 120px;
+      background: var(--gradient-purple);
+      border-radius: 50%;
+      margin: 0 auto 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 3rem;
+      color: white;
+      box-shadow: 0 8px 16px rgba(111, 66, 193, 0.3);
+    }
+
+    .profile-name {
+      font-size: 1.5rem;
+      font-weight: 700;
+      color: var(--text-primary);
+      margin-bottom: 4px;
+    }
+
+    .profile-role {
+      display: inline-block;
+      padding: 4px 12px;
+      border-radius: 20px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      background: rgba(111, 66, 193, 0.1);
+      color: var(--accent-purple);
+      margin-bottom: 24px;
+    }
+
+    .profile-info-list {
+      text-align: left;
+      margin-top: 24px;
+      border-top: 1px solid var(--border-color);
+      padding-top: 24px;
+    }
+
+    .profile-info-item {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 12px;
+      font-size: 0.9rem;
+    }
+
+    .profile-info-label {
+      color: var(--text-secondary);
+    }
+
+    .profile-info-value {
+      color: var(--text-primary);
+      font-weight: 500;
+    }
+
+    .edit-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 16px;
+      padding: 32px;
+      box-shadow: var(--shadow-md);
+    }
+
+    .form-section {
+      margin-bottom: 32px;
+    }
+
+    .form-section-title {
+      font-size: 1.1rem;
+      font-weight: 600;
+      color: var(--text-primary);
+      margin-bottom: 16px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .form-section-title::after {
+      content: '';
+      flex: 1;
+      height: 1px;
+      background: var(--border-color);
+    }
+  </style>
+</head>
+
+<body>
+
+  <!-- Navbar -->
+  <nav class="navbar" id="navbar">
+    <div class="navbar__logo">
+      <a href="/" style="text-decoration: none; color: inherit;">DataStore</a>
+    </div>
+    <ul class="navbar__links">
+      <li><a class="navbar__link" href="/">Catálogo</a></li>
+      <li id="nav-cart-link"><a class="navbar__link" href="/cart.html">Carrito <span id="cart-count" class="badge badge-purple"
+            style="display:none">0</span></a></li>
+      <li id="nav-admin-link" style="display:none"><a class="navbar__link" href="/admin.html"> Admin</a></li>
+    </ul>
+    <div class="navbar__actions" id="nav-actions">
+      <!-- Se llena por JS -->
+    </div>
+  </nav>
+
+  <main class="main-content">
+    <div class="container">
+
+      <div class="hero" style="text-align: left; padding: 40px 0;">
+        <h1 class="hero__title">Mi Perfil</h1>
+        <p class="hero__subtitle">Gestiona tu información personal y seguridad de la cuenta.</p>
+      </div>
+
+      <div class="profile-grid">
+        <!-- Sidebar: Info actual -->
+        <aside class="profile-card">
+          <div class="profile-avatar" id="avatar-icon" style="background: var(--accent-gradient); color: white; display: flex; align-items: center; justify-content: center; font-size: 2rem; font-weight: bold;">U</div>
+          <h2 class="profile-name" id="display-name">Cargando...</h2>
+          <span class="profile-role" id="display-role">Cliente</span>
+
+          <div class="profile-info-list">
+            <div class="profile-info-item">
+              <span class="profile-info-label">Email</span>
+              <span class="profile-info-value" id="display-email">...</span>
+            </div>
+            <div class="profile-info-item">
+              <span class="profile-info-label">Miembro desde</span>
+              <span class="profile-info-value" id="display-date">...</span>
+            </div>
+          </div>
+        </aside>
+
+        <!-- Main Content: Formulario de edición -->
+        <section class="edit-card">
+          <form id="profile-form">
+            <div class="form-section">
+              <h3 class="form-section-title">Información Personal</h3>
+              <div class="form-group">
+                <label class="label" for="nombre">Nombre Completo</label>
+                <input type="text" id="nombre" class="input" placeholder="Tu nombre" required>
+              </div>
+              <div class="form-group">
+                <label class="label" for="email">Correo Electrónico</label>
+                <input type="email" id="email" class="input" placeholder="tu@email.com" required>
+              </div>
+            </div>
+
+            <div class="form-section">
+              <h3 class="form-section-title">Seguridad</h3>
+              <div class="form-group">
+                <label class="label" for="password">Nueva Contraseña</label>
+                <input type="password" id="password" class="input" placeholder="Dejar en blanco para no cambiar">
+                <p style="font-size: 0.75rem; color: var(--text-secondary); margin-top: 4px;">Mínimo 6 caracteres.</p>
+              </div>
+            </div>
+
+            <div style="display: flex; justify-content: flex-end; gap: 12px; margin-top: 24px;">
+              <button type="button" class="btn btn-secondary" onclick="window.location.href='/'">Cancelar</button>
+              <button type="submit" class="btn btn-primary" id="btn-save">Guardar Cambios</button>
+            </div>
+          </form>
+        </section>
+      </div>
+
+    </div>
+  </main>
+
+  <div class="toast-container"></div>
+
+  <script src="js/api.js?v=1.1"></script>
+  <script src="js/profile.js?v=1.1"></script>
+</body>
+
+</html>
